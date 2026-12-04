@@ -1,8 +1,8 @@
 # Vulnerability Analysis – Task: File Analysis (Scanning Result)
-**Name:** MUHAMMAD QAYYUM BIN MOHD SYAHRIL\
-**Student ID:** 52215226074
 
-**Subject:** Vulnerability Analysis (IKB21004 & IKB21403)
+**Subject:** Vulnerability Analysis (IKB21004 & IKB21403)<br>
+**Name:**MUHAMMAD QAYYUM BIN MOHD SYAHRIL<br>
+**Student ID:** 52215226074<br>
 **Files analysed:** `packet1.pcap`, `packet2.pcap`, `Network_Scan.nessus`
 
 ---
@@ -22,18 +22,29 @@
 
 ### Method
 - The capture contains ICMP echo request/reply traffic between `172.24.20.31` and `171.64.20.62`.
-- All normal packets carry the standard 48-byte ping payload (`10 11 12 … 37`).
-- Frame 37 is an ICMP echo reply with a different, short payload: `U1VDVEYyMDIze2FpX2lzX2Nvb2x9`.
+- All normal packets are 98 bytes long and carry the standard ping payload.
+- Frame 37 is an ICMP echo reply that is only 70 bytes long and carries a different payload: `U1VDVEYyMDIze2FpX2lzX2Nvb2x9`.
 - This is Base64. Decoding it reveals the flag.
-
-```bash
-echo U1VDVEYyMDIze2FpX2lzX2Nvb2x9 | base64 -d
-# SUCTF2023{ai_is_cool}
-```
 
 **Wireshark filter:** `frame.len != 98`
 
-> 📸 *Insert screenshot of frame 37 here.*
+**Step 1 – Filter for the odd packet (frame 37):**
+
+![Filtered packet list showing frame 37](images/q1-filter.png)
+
+**Step 2 – Base64 payload inside packet 37:**
+
+![Packet 37 payload in hex](images/q1-payload.png)
+
+**Step 3 – Decode the payload:**
+
+```powershell
+[System.Text.Encoding]::UTF8.GetString([System.Convert]::FromBase64String("U1VDVEYyMDIze2FpX2lzX2Nvb2x9"))
+```
+
+(Linux/Mac equivalent: `echo U1VDVEYyMDIze2FpX2lzX2Nvb2x9 | base64 -d`)
+
+![Decoded flag](images/q1-decoded.png)
 
 ---
 
@@ -41,7 +52,7 @@ echo U1VDVEYyMDIze2FpX2lzX2Nvb2x9 | base64 -d
 
 **Result:** the FTP data transfer contains a URL: `https://tinyurl.com/yr5zprz4`
 
-> **Flag:** `__________` *(open the link and fill this in)*
+**Flag:** `__________` *(open the link and fill this in)*
 
 ### Method
 - ICMP traffic is normal ping traffic (no hidden data).
@@ -56,9 +67,19 @@ echo U1VDVEYyMDIze2FpX2lzX2Nvb2x9 | base64 -d
 | Data (frame 216) | `https://tinyurl.com/yr5zprz4` |
 | Done | `226 Transfer complete.` |
 
-**Wireshark filters:** `ftp || ftp-data`, then *Follow → TCP Stream* on frame 216.
+**Wireshark filter:** `ftp || ftp-data`
 
-> 📸 *Insert screenshot of the FTP stream here.*
+**Step 1 – Filter FTP traffic:**
+
+![FTP traffic filtered in Wireshark](images/q2-ftp-filter.png)
+
+**Step 2 – Follow the TCP stream (right-click frame 216 → Follow → TCP Stream):**
+
+![FTP data stream containing the URL](images/q2-ftp-stream.png)
+
+**Step 3 – Open the URL and capture the flag:**
+
+![Flag found at the tinyurl link](images/q2-flag.png)
 
 ---
 
@@ -77,84 +98,4 @@ PORT     STATE SERVICE      VERSION
 
 | Port | Attacker capability |
 |---|---|
-| 21 (vsftpd 2.3.4) | Anonymous login attempts, brute force, sniffing cleartext credentials, exploiting the known backdoor for a shell |
-| 22 (OpenSSH 5.3p1) | Brute force / password spraying, username enumeration, credential or key reuse |
-| 80 (Apache 2.2.8) | Web app attacks (SQLi, XSS, file upload), directory discovery, known Apache flaws, server fingerprinting |
-| 139 (NetBIOS) | Enumerate shares, users and hostnames, null sessions, capture/relay NTLM hashes |
-| 445 (SMB, Win 7 SP1) | Share enumeration, credential brute force, remote code execution via SMB flaws |
-
-### 2. Likely vulnerabilities based on version
-
-| Service | Likely vulnerability |
-|---|---|
-| vsftpd 2.3.4 | Backdoored release – **CVE-2011-2523**. A username ending in `:)` opens a root shell on port 6200 |
-| OpenSSH 5.3p1 | Very old / end-of-life; user enumeration, weak brute-force protection (e.g. CVE-2015-5600), outdated crypto |
-| Apache 2.2.8 | End-of-life with many CVEs, e.g. Range-header DoS (CVE-2011-3192) |
-| Windows 7 SP1 (SMB) | **MS17-010 / EternalBlue – CVE-2017-0144** if unpatched (unauthenticated RCE); SMBv1 exposure |
-| NetBIOS / SMB | Null sessions, NTLM relay, information disclosure |
-
-### 3. Highest risk
-
-**Port 445 (SMB).** EternalBlue gives unauthenticated remote code execution as `SYSTEM` with no credentials. It is wormable and was used by WannaCry. vsftpd 2.3.4 is a close second because it is a trivial root shell, but SMB has greater lateral-movement potential.
-
-### 4. Attack path
-
-1. **Recon:** Nmap with version detection and NSE vulnerability scripts.
-2. **Initial access:** vsftpd backdoor (root on the Linux host) and/or EternalBlue (SYSTEM on the Windows host).
-3. **Credential harvesting:** `/etc/shadow`, SAM, LSASS.
-4. **Lateral movement:** reuse credentials over SSH and SMB.
-5. **Persistence and impact:** backdoors, data exfiltration, ransomware.
-
-> Note: the service list mixes Linux and Windows banners, which is unusual for a single host. It may be multiple hosts or a lab exercise.
-
-### 5. Remediation
-
-- Replace vsftpd with a current version or use SFTP/FTPS; disable anonymous FTP.
-- Upgrade OpenSSH; use key-only authentication, disable root login, add rate limiting/fail2ban, restrict by IP.
-- Upgrade Apache to a supported 2.4.x release; harden it (WAF, hide version banner, disable unused modules).
-- Apply MS17-010 and all patches, or migrate off Windows 7 (end-of-life); disable SMBv1.
-- Block ports 139/445 at the perimeter; use host firewalls and network segmentation.
-- Close unneeded ports and run regular vulnerability scans.
-
----
-
-## Question 4 – OS Fingerprinting (TTL)
-
-Default initial TTL values: **Linux/Unix = 64**, **Windows = 128**, **Cisco/network devices = 255**.
-
-| Image | Observed TTL | Likely OS | Reasoning |
-|---|---|---|---|
-| 1 | 64 | **Linux / Unix** | Ping to `localhost` on host `ostechnix`; TTL 64 is the Linux default |
-| 2 | 255 | **Cisco IOS router / network device** | Wireshark title (FastEthernet0/0 to SW1) and DSCP CS6 marking suggest Cisco gear (Solaris also uses 255) |
-| 3 | 128 | **Windows** | Host `192.168.122.239` replies with TTL 128 |
-
-**Note:** TTL decreases by 1 per hop, so round the received value up to the next default (32, 64, 128, 255). TTL fingerprinting is only an indicator, since defaults can be changed.
-
----
-
-## Question 5 – Nessus Analysis (Ghostcat)
-
-**Finding:** Apache Tomcat AJP Connector Request Injection (Ghostcat)
-**Plugin ID:** 134862 | **Severity:** High | **Host:** `192.168.232.139`
-
-| # | Question | Answer |
-|---|---|---|
-| 1 | Affected port | **8009/tcp** |
-| 2 | Affected protocol | **AJP (Apache JServ Protocol, `ajp13`)** over TCP |
-| 3 | CVSS score | **CVSS v3.0: 9.8 (Critical)** – `CVSS:3.0/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H`<br>CVSS v2: 7.5 (`AV:N/AC:L/Au:N/C:P/I:P/A:P`)<br>VPR: 9.6 |
-| 4 | Related exploit? | **Yes.** Nessus reports exploits available and exploited the issue itself. Public PoCs exist (Exploit-DB "Apache Tomcat – AJP 'Ghostcat' File Read/Inclusion"; Metasploit `auxiliary/admin/http/tomcat_ghostcat`). |
-| 5 | CVE | **CVE-2020-1938** (Tomcat Ghostcat); also listed: **CVE-2020-1745** (same flaw in Undertow) |
-
-### Description
-A file read/inclusion flaw in the AJP connector lets a remote, unauthenticated attacker read web application files (e.g. `WEB-INF/web.xml`). If the server permits file uploads, the attacker can upload malicious JSP code disguised as another file type and achieve remote code execution.
-
-### Solution
-- Upgrade Tomcat to **7.0.100, 8.5.51, 9.0.31** or later.
-- Alternatively, disable the AJP connector, or require a secret (`secretRequired`) and bind it to localhost.
-
----
-
-## Tools Used
-- Wireshark / Python packet parsing (pcap analysis)
-- Base64 decoding
--
+| 21 (vsftpd 2.3.4) |
