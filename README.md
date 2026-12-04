@@ -90,6 +90,8 @@
 
 ## Question 3 – Nmap Output Interpretation
 
+![Nmap output from the task sheet](images/q3-nmap.png)
+
 ```
 PORT     STATE SERVICE      VERSION
 21/tcp   open  ftp          vsftpd 2.3.4
