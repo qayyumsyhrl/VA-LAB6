@@ -58,6 +58,7 @@
 - ICMP traffic is normal ping traffic (no hidden data).
 - TCP streams on ports 4444, 8888, 9999, 10000–10112 contain decoy chat messages ("Hello", "How are you?", "Are you a robot?", "Did you ever play tic-tac-toe?", …).
 - An FTP session to `171.64.20.62:21` is the important part:
+- The decoy chat about tic-tac-toe was the hint for the cipher type
 
 | Step | Command / Response |
 |---|---|
@@ -83,7 +84,7 @@
 
 **Step 4 – Decode the cipher.** The symbols are a Tic-Tac-Toe (Pigpen variant) cipher, hinted at by the tic-tac-toe decoy chat in the capture. Decoded with dCode's Tic-Tac-Toe tool:
 
-![Decoded with dCode](images/q2-decoded.png)
+![Decoded with dCode.fr](images/q2-decoded.png)
 
 **Decoded message:** `EXMACHINAAVA` → "Ex Machina Ava"
 
