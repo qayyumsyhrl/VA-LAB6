@@ -150,22 +150,38 @@ PORT     STATE SERVICE      VERSION
 
 Default initial TTL values: **Linux/Unix = 64**, **Windows = 128**, **Cisco/network devices = 255**.
 
-### Image 1 – TTL 64 → Linux / Unix
-Ping to `localhost` on host `ostechnix`; TTL 64 is the Linux default.
+### Image 1
 
 ![Image 1 – TTL 64](images/q4-image1.png)
 
-### Image 2 – TTL 255 → Cisco IOS router / network device
-Wireshark title (FastEthernet0/0 to SW1) and DSCP CS6 marking suggest Cisco gear (Solaris also uses 255).
+**Answer:** **Linux / Unix**
+
+The ping replies show `ttl=64`, which is the default initial TTL for Linux and Unix systems. The prompt `[sk@ostechnix ~]$` and the `ping -c5` option (Linux-style count flag) support this.
+
+### Image 2
 
 ![Image 2 – TTL 255](images/q4-image2.png)
 
-### Image 3 – TTL 128 → Windows
-Host `192.168.122.239` replies with TTL 128.
+**Answer:** **Cisco IOS router / network device**
+
+The Wireshark capture (ICMP from `10.1.4.100` to `10.1.4.4`) shows `Time to live: 255`, the default for Cisco routers and switches. The window title "CLIENT FastEthernet0/0 to SW1" and the DSCP CS6 marking also point to Cisco network equipment. (Solaris also uses 255, but the context makes a Cisco device the better answer.)
+
+### Image 3
 
 ![Image 3 – TTL 128](images/q4-image3.png)
 
-**Note:** TTL decreases by 1 per hop, so round the received value up to the next default (32, 64, 128, 255). TTL fingerprinting is only an indicator, since defaults can be changed.
+**Answer:** **Windows**
+
+The replies from `192.168.122.239` show `ttl=128`, which is the default initial TTL for Windows systems.
+
+### Summary
+
+| Image | Observed TTL | Operating system |
+|---|---|---|
+| 1 | 64 | Linux / Unix |
+| 2 | 255 | Cisco IOS router / network device |
+| 3 | 128 | Windows |
+
 
 ---
 
