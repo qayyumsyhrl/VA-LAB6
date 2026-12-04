@@ -31,7 +31,7 @@ echo U1VDVEYyMDIze2FpX2lzX2Nvb2x9 | base64 -d
 # SUCTF2023{ai_is_cool}
 ```
 
-**Wireshark filter:** `icmp && data.len != 48`
+**Wireshark filter:** `frame.len != 98`
 
 > 📸 *Insert screenshot of frame 37 here.*
 
