@@ -3,7 +3,7 @@
 **Subject:** Vulnerability Analysis (IKB21004 & IKB21403)<br>
 **Name:** Your Name<br>
 **Student ID:** Your ID<br>
-**Class:** B04<br>
+**Class:** L01-B02<br>
 **Files analysed:** `packet1.pcap`, `packet2.pcap`, `Network_Scan.nessus`
 
 ---
