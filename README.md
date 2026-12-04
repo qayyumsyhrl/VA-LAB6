@@ -50,15 +50,12 @@
 
 ## Question 2 – packet2.pcap
 
-**Result:** the FTP data transfer contains a URL: `https://tinyurl.com/yr5zprz4`
-
 **Flag:** `EXMACHINAAVA` ("Ex Machina Ava")
 
 ### Method
 - ICMP traffic is normal ping traffic (no hidden data).
-- TCP streams on ports 4444, 8888, 9999, 10000–10112 contain decoy chat messages ("Hello", "How are you?", "Are you a robot?", "Did you ever play tic-tac-toe?", …).
+- TCP streams on ports 4444, 8888, 9999, 10000–10112 contain decoy chat messages ("Hello", "How are you?", "Are you a robot?", "Did you ever play tic-tac-toe?", …). The tic-tac-toe chat was the hint for the cipher type.
 - An FTP session to `171.64.20.62:21` is the important part:
-- The decoy chat about tic-tac-toe was the hint for the cipher type
 
 | Step | Command / Response |
 |---|---|
@@ -78,15 +75,16 @@
 
 ![FTP data stream containing the URL](images/q2-ftp-stream.png)
 
-**Step 3 – Open the URL (leads to a Google Doc "Club Tux" containing a symbol cipher):**
+**Step 3 – Open the URL.** It leads to a Google Doc ("Club Tux") containing a row of symbols:
 
-![Google Doc with tic-tac-toe cipher](images/q2-flag.png)
+![Google Doc with tic-tac-toe cipher](images/tic-tac-toe.png)
 
-**Step 4 – Decode the cipher.** The symbols are a Tic-Tac-Toe (Pigpen variant) cipher, hinted at by the tic-tac-toe decoy chat in the capture. Decoded with dCode's Tic-Tac-Toe tool:
+**Step 4 – Decode the cipher.** The symbols are a Tic-Tac-Toe cipher (a Pigpen variant). Decoded with dCode's Tic-Tac-Toe tool:
 
-![Decoded with dCode.fr](images/q2-decoded.png)
+![Decoded with dCode](images/q2-decoded.png)
 
 **Decoded message:** `EXMACHINAAVA` → "Ex Machina Ava"
+
 
 ---
 
