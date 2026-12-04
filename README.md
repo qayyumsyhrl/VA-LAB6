@@ -52,7 +52,7 @@
 
 **Result:** the FTP data transfer contains a URL: `https://tinyurl.com/yr5zprz4`
 
-**Flag:** `__________` *(open the link and fill this in)*
+**Flag:** `EXMACHINAAVA` ("Ex Machina Ava")
 
 ### Method
 - ICMP traffic is normal ping traffic (no hidden data).
@@ -77,9 +77,15 @@
 
 ![FTP data stream containing the URL](images/q2-ftp-stream.png)
 
-**Step 3 – Open the URL and capture the flag:**
+**Step 3 – Open the URL (leads to a Google Doc "Club Tux" containing a symbol cipher):**
 
-![Flag found at the tinyurl link](images/q2-flag.png)
+![Google Doc with tic-tac-toe cipher](images/q2-flag.png)
+
+**Step 4 – Decode the cipher.** The symbols are a Tic-Tac-Toe (Pigpen variant) cipher, hinted at by the tic-tac-toe decoy chat in the capture. Decoded with dCode's Tic-Tac-Toe tool:
+
+![Decoded with dCode](images/q2-decoded.png)
+
+**Decoded message:** `EXMACHINAAVA` → "Ex Machina Ava"
 
 ---
 
